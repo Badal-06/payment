@@ -204,7 +204,11 @@ elif menu=="Make Payment":
 
         result = initiate_payment(payment)
 
-        if isinstance(result, dict):
+        has_transaction_id = isinstance(result, dict) and (
+            result.get("id") or result.get("transactionId")
+        )
+
+        if has_transaction_id and "error" not in result:
 
             st.session_state["transaction"] = result
 
@@ -214,8 +218,13 @@ elif menu=="Make Payment":
 
         else:
 
-            st.error(result)
+            if isinstance(result, dict) and result.get("error"):
+                st.error(result.get("error"))
+            else:
+                st.error(result)
 
+            if "transaction" in st.session_state:
+                del st.session_state["transaction"]
 
 
     # OTP Verification
@@ -252,34 +261,20 @@ elif menu=="Make Payment":
 
             if st.button("Verify"):
 
-
-                data={
-
+                data = {
                     "transactionId": transaction_id,
-
                     "otp": otp
                 }
 
-
                 response = verify_payment(data)
 
-
-                if isinstance(response, dict):
-
-                    st.success(
-                        "OTP Verified Successfully"
-                    )
-
+                if isinstance(response, dict) and "error" not in response:
+                    st.success("OTP Verified Successfully")
                     st.json(response)
 
-
                     # Clear old transaction
-
                     del st.session_state["transaction"]
-
-
                 else:
-
                     st.error(response)
 
 

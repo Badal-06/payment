@@ -1,11 +1,14 @@
 import os
 import requests
 
-
 BASE_URL = os.getenv(
     "PAYMENT_API_URL",
     "http://localhost:8088/payment"
 )
+
+print("PAYMENT_API_URL:", os.getenv("PAYMENT_API_URL"))
+print("BASE_URL:", BASE_URL)
+
 
 
 def api_call(method, endpoint, data=None):

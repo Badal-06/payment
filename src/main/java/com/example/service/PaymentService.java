@@ -160,6 +160,8 @@ public class PaymentService {
 		// Simulate OTP sent via SMS/Email
 		System.out.println("Generated OTP: " + otp);
 
+		transaction.setOtp(otp);
+
 		return transaction;
 	}
 

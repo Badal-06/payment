@@ -2,6 +2,7 @@ com\example\model\Transaction.class
 com\example\repository\RecurringPaymentRepository.class
 com\example\model\CreditCard.class
 com\example\model\CreditCardType.class
+com\example\request\CardResponse.class
 com\example\model\RecurringPayment.class
 com\example\service\PaymentService.class
 com\example\service\SearchService.class

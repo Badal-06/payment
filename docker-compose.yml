@@ -4,27 +4,58 @@ services:
     image: mongo:latest
     container_name: mongo
     restart: always
+
     environment:
       MONGO_INITDB_ROOT_USERNAME: admin
       MONGO_INITDB_ROOT_PASSWORD: admin123
+
     ports:
       - "27017:27017"
+
     networks:
       - payment-network
+
 
 
   payment:
-    image: payment-service:latest
+    image: payment
     container_name: pay123
+
     restart: always
+
     ports:
       - "8088:8088"
+
     depends_on:
       - mongo
+
     networks:
       - payment-network
 
 
+
+  payment-gui:
+    image: payment-gui
+
+    container_name: payment-gui
+
+    restart: always
+
+    ports:
+      - "8501:8501"
+
+    environment:
+      PAYMENT_API_URL: http://payment:8088/payment
+
+    depends_on:
+      - payment
+
+    networks:
+      - payment-network
+
+
+
 networks:
+
   payment-network:
-    external: true
+    driver: bridge
