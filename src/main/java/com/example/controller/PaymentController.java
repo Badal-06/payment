@@ -1,10 +1,11 @@
 package com.example.controller;
 
-import java.math.BigDecimal;
 import java.util.List;
 
+import com.example.request.CardResponse;
+import java.util.stream.Collectors;
+
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -14,7 +15,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.model.CreditCard;
@@ -38,11 +38,13 @@ public class PaymentController {
 
     private static final Logger logger = LoggerFactory.getLogger(PaymentController.class);
 
-    @Autowired
-    private PaymentService paymentService; // Service to handle payment logic
+    private final PaymentService paymentService; // Service to handle payment logic
+    private final RecurringService recurringService; // Service to handle recurring logic
 
-    @Autowired
-    private RecurringService recurringService; // Service to handle recurring logic
+    public PaymentController(PaymentService paymentService, RecurringService recurringService) {
+        this.paymentService = paymentService;
+        this.recurringService = recurringService;
+    }
 
     /**
      * Health check endpoint to verify if the payment service is running.
@@ -135,9 +137,19 @@ public class PaymentController {
      * @return ResponseEntity containing the list of credit cards and HTTP status.
      */
     @GetMapping("/allcards")
-    public ResponseEntity<List<CreditCard>> getAllCreditCards() {
-        List<CreditCard> cards = paymentService.getAllCreditCards(); // Fetch all cards from the service
-        return ResponseEntity.ok(cards); // Return the list with 200 status
+    public ResponseEntity<List<CardResponse>> getAllCreditCards() {
+
+        List<CardResponse> cards = paymentService.getAllCreditCards().stream()
+                .map(card -> new CardResponse(
+                        card.getCardNumber(),
+                        card.getCardHolder(),
+                        card.getCardType(),
+                        card.getExpiryDate() != null ? card.getExpiryDate().toString() : null,
+                        card.getBalance(),
+                        card.getStatus()))
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(cards);
     }
 
     /**
