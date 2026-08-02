@@ -91,11 +91,18 @@ public class PaymentController {
      */
 
     @PostMapping("/verify")
-    public ResponseEntity<Transaction> verifyOtp(@RequestBody OtpVerificationRequest request) {
-        Transaction transaction = paymentService.verifyOtp(request.getTransactionId(), request.getOtp()); // Verify OTP
-                                                                                                          // using the
-                                                                                                          // service
-        return ResponseEntity.ok(transaction); // Return the transaction details with 200 status
+    public ResponseEntity<?> verifyOtp(@RequestBody OtpVerificationRequest request) {
+        try {
+            Transaction transaction = paymentService.verifyOtp(request.getTransactionId(), request.getOtp());
+            return ResponseEntity.ok(transaction);
+        } catch (IllegalArgumentException ex) {
+            logger.warn("OTP verification failed: {}", ex.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+        } catch (Exception ex) {
+            logger.error("Unexpected error during OTP verification", ex);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Internal server error during OTP verification");
+        }
     }
 
     /**
@@ -126,9 +133,32 @@ public class PaymentController {
      * @return ResponseEntity with status of deletion.
      */
     @DeleteMapping("/deletecard/{cardNumber}")
-    public ResponseEntity<Void> deleteCreditCard(@PathVariable String cardNumber) {
-        paymentService.deleteCreditCard(cardNumber); // Delete the credit card using the service
-        return ResponseEntity.noContent().build(); // Return 204 status with no content
+    public ResponseEntity<?> deleteCreditCard(@PathVariable String cardNumber) {
+        try {
+            paymentService.deleteCreditCard(cardNumber); // Delete the credit card using the service
+            return ResponseEntity.noContent().build(); // Return 204 status with no content
+        } catch (IllegalArgumentException ex) {
+            logger.warn("Credit card deletion failed: {}", ex.getMessage());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+        } catch (Exception ex) {
+            logger.error("Unexpected error deleting credit card", ex);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ex.getMessage());
+        }
+    }
+
+    /**
+     * Delete all credit card records matching the given card number (bulk delete).
+     * Useful when duplicate card entries exist.
+     */
+    @DeleteMapping("/deletecards/{cardNumber}")
+    public ResponseEntity<?> deleteAllCreditCards(@PathVariable String cardNumber) {
+        try {
+            paymentService.deleteAllCreditCardsByNumber(cardNumber);
+            return ResponseEntity.ok("Deleted all cards with number: " + cardNumber);
+        } catch (Exception ex) {
+            logger.error("Unexpected error deleting credit cards", ex);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ex.getMessage());
+        }
     }
 
     /**
