@@ -21,14 +21,23 @@ def api_call(method, endpoint, data=None):
             timeout=10
         )
 
-        if response.status_code in [200,201,204]:
+
+        if response.status_code in [200, 201, 204]:
 
             if response.text:
-                return response.json()
+
+                try:
+                    return response.json()
+
+                except ValueError:
+                    return {
+                        "message": response.text
+                    }
 
             return {
-                "message":"Operation successful"
+                "message": "Operation successful"
             }
+
 
         else:
 
@@ -41,7 +50,7 @@ def api_call(method, endpoint, data=None):
     except Exception as e:
 
         return {
-            "error":str(e)
+            "error": str(e)
         }
 
 
@@ -54,6 +63,7 @@ def check_status():
         "GET",
         "/status"
     )
+
 
 
 # Cards
@@ -93,7 +103,7 @@ def delete_card(card_number):
 
 
 
-# Payments
+# Payment
 
 def initiate_payment(payment):
 
@@ -113,12 +123,14 @@ def verify_payment(data):
     )
 
 
+
 def transaction_history(card_number):
 
     return api_call(
         "GET",
         f"/history/{card_number}"
     )
+
 
 
 def refund(transaction_id):
@@ -130,6 +142,7 @@ def refund(transaction_id):
     )
 
 
+
 def transaction_status(transaction_id):
 
     return api_call(
@@ -138,12 +151,14 @@ def transaction_status(transaction_id):
     )
 
 
+
 def cancel_transaction(transaction_id):
 
     return api_call(
         "POST",
         f"/cancel/{transaction_id}"
     )
+
 
 
 def fraud_check(transaction_id):
@@ -155,8 +170,6 @@ def fraud_check(transaction_id):
 
 
 
-# Card Topup
-
 def topup_card(data):
 
     return api_call(
@@ -166,8 +179,6 @@ def topup_card(data):
     )
 
 
-
-# Recurring
 
 def recurring_payment(data):
 

@@ -41,14 +41,10 @@ if menu=="Dashboard":
 
     status = check_status()
 
-    if isinstance(status,str):
-
-        st.success(status)
-
+    if isinstance(status,dict) and "message" in status:
+        st.success(status["message"])
     else:
-
         st.error(status)
-
 
 
     col1,col2,col3 = st.columns(3)
@@ -128,14 +124,47 @@ elif menu=="View Cards":
     st.title("💳 All Cards")
 
 
-    cards=get_cards()
+    cards = get_cards()
 
 
     if isinstance(cards,list):
 
-        df=pd.DataFrame(cards)
 
-        st.dataframe(df)
+        if len(cards)==0:
+
+            st.info("No cards available")
+
+
+        else:
+
+
+            # Show only required fields
+
+            clean_cards=[]
+
+
+            for card in cards:
+
+                clean_cards.append({
+
+                    "Card Number": card.get("cardNumber"),
+                    "Holder": card.get("cardHolder"),
+                    "Type": card.get("cardType"),
+                    "Expiry": card.get("expiryDate"),
+                    "Balance": card.get("balance"),
+                    "Status": card.get("status")
+
+                })
+
+
+            df=pd.DataFrame(clean_cards)
+
+
+            st.dataframe(
+                df,
+                use_container_width=True
+            )
+
 
     else:
 
@@ -166,47 +195,92 @@ elif menu=="Make Payment":
     )
 
     payment["amount"]=st.number_input(
-        "Amount"
+        "Amount",
+        min_value=1
     )
 
 
     if st.button("Initiate Payment"):
 
-        result=initiate_payment(payment)
+        result = initiate_payment(payment)
 
-        st.session_state["transaction"]=result
+        if isinstance(result, dict):
 
-        st.json(result)
+            st.session_state["transaction"] = result
+
+            st.success("Payment initiated successfully")
+
+            st.json(result)
+
+        else:
+
+            st.error(result)
 
 
+
+    # OTP Verification
 
     if "transaction" in st.session_state:
 
 
-        st.subheader("OTP Verification")
+        st.subheader("🔐 OTP Verification")
 
 
-        otp=st.text_input(
-            "Enter OTP"
+        transaction = st.session_state["transaction"]
+
+
+        # Handle both possible backend fields
+
+        transaction_id = (
+            transaction.get("transactionId")
+            or transaction.get("id")
         )
 
 
-        if st.button("Verify"):
+        if transaction_id is None:
 
-
-            data={
-
-                "transactionId":
-                st.session_state["transaction"]["transactionId"],
-
-                "otp":otp
-            }
-
-
-            st.json(
-                verify_payment(data)
+            st.error(
+                "Transaction ID not found in API response"
             )
 
+        else:
+
+            otp = st.text_input(
+                "Enter OTP"
+            )
+
+
+            if st.button("Verify"):
+
+
+                data={
+
+                    "transactionId": transaction_id,
+
+                    "otp": otp
+                }
+
+
+                response = verify_payment(data)
+
+
+                if isinstance(response, dict):
+
+                    st.success(
+                        "OTP Verified Successfully"
+                    )
+
+                    st.json(response)
+
+
+                    # Clear old transaction
+
+                    del st.session_state["transaction"]
+
+
+                else:
+
+                    st.error(response)
 
 
 # History
