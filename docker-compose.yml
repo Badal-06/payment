@@ -1,4 +1,5 @@
 services:
+
   mongo:
     image: mongo:latest
     container_name: mongo
@@ -11,8 +12,9 @@ services:
     networks:
       - payment-network
 
+
   payment:
-    image: payment
+    image: payment-service:latest
     container_name: pay123
     restart: always
     ports:
@@ -21,6 +23,7 @@ services:
       - mongo
     networks:
       - payment-network
+
 
 networks:
   payment-network:
