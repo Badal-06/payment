@@ -17,7 +17,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
  */
 @Document(collection = "transactions")
 public class Transaction {
-    
+
     @Id
     private String id; // Unique identifier for the transaction
 
@@ -38,7 +38,7 @@ public class Transaction {
 
     /**
      * Gets the unique identifier of this transaction.
-     * 
+     *
      * @return the ID of the transaction
      */
     public String getId() {
@@ -48,7 +48,7 @@ public class Transaction {
 
     /**
      * Sets the unique identifier of this transaction.
-     * 
+     *
      * @param id the new ID to set
      */
     public void setId(String id) {
@@ -58,7 +58,7 @@ public class Transaction {
 
     /**
      * Gets the credit card associated with this transaction.
-     * 
+     *
      * @return the associated credit card
      */
     public CreditCard getCreditCard() {
@@ -68,7 +68,7 @@ public class Transaction {
 
     /**
      * Sets the credit card associated with this transaction.
-     * 
+     *
      * @param creditCard the credit card to associate
      */
     public void setCreditCard(CreditCard creditCard) {
@@ -78,7 +78,7 @@ public class Transaction {
 
     /**
      * Gets the card type associated with this transaction.
-     * 
+     *
      * @return the card type of the transaction
      */
     public CreditCardType getCardType() {
@@ -87,7 +87,7 @@ public class Transaction {
 
     /**
      * Sets the card type associated with this transaction.
-     * 
+     *
      * @param cardType the card type to associate
      */
     public void setCardType(CreditCardType cardType) {
@@ -96,7 +96,7 @@ public class Transaction {
 
     /**
      * Gets the transaction amount.
-     * 
+     *
      * @return the amount of the transaction
      */
     public BigDecimal getAmount() {
@@ -106,7 +106,7 @@ public class Transaction {
 
     /**
      * Sets the transaction amount.
-     * 
+     *
      * @param amount the amount to set for the transaction
      */
     public void setAmount(BigDecimal amount) {
@@ -116,7 +116,7 @@ public class Transaction {
 
     /**
      * Gets the OTP used for this transaction.
-     * 
+     *
      * @return the OTP for the transaction
      */
     public String getOtp() {
@@ -126,7 +126,7 @@ public class Transaction {
 
     /**
      * Sets the OTP used for this transaction.
-     * 
+     *
      * @param otp the OTP to set
      */
     public void setOtp(String otp) {
@@ -136,7 +136,7 @@ public class Transaction {
 
     /**
      * Gets the current status of this transaction.
-     * 
+     *
      * @return the status of the transaction
      */
     public String getStatus() {
@@ -146,7 +146,7 @@ public class Transaction {
 
     /**
      * Sets the current status of this transaction.
-     * 
+     *
      * @param status the status to set ("pending", "approved", "failed")
      */
     public void setStatus(String status) {
@@ -156,7 +156,7 @@ public class Transaction {
 
     /**
      * Gets the timestamp when this transaction was created.
-     * 
+     *
      * @return the creation timestamp of the transaction
      */
     public LocalDateTime getCreatedAt() {
@@ -166,7 +166,7 @@ public class Transaction {
 
     /**
      * Sets the timestamp when this transaction was created.
-     * 
+     *
      * @param createdAt the new timestamp to set
      */
     public void setCreatedAt(LocalDateTime createdAt) {
@@ -176,7 +176,7 @@ public class Transaction {
 
     /**
      * Gets the user who created this transaction.
-     * 
+     *
      * @return the user who created the transaction
      */
     public String getCreatedBy() {
@@ -186,7 +186,7 @@ public class Transaction {
 
     /**
      * Sets the user who created this transaction.
-     * 
+     *
      * @param createdBy the user who created the transaction
      */
     public void setCreatedBy(String createdBy) {
@@ -196,7 +196,7 @@ public class Transaction {
 
     /**
      * Gets the user who last updated this transaction.
-     * 
+     *
      * @return the user who last updated the transaction
      */
     public String getUpdatedBy() {
@@ -206,7 +206,7 @@ public class Transaction {
 
     /**
      * Sets the user who last updated this transaction.
-     * 
+     *
      * @param updatedBy the user who last updated the transaction
      */
     public void setUpdatedBy(String updatedBy) {
