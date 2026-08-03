@@ -1,0 +1,13 @@
+1. Start Docker Desktop
+
+2. cd payment project
+
+3. docker compose up -d
+
+4. docker start payment-gui
+
+5. Open:
+http://localhost:8501
+
+6. For OTP Verification
+docker logs -f pay123
