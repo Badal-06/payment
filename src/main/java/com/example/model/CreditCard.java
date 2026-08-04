@@ -10,6 +10,7 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.index.Indexed;
 
 // Created by chandrashekhar
 
@@ -20,15 +21,16 @@ public class CreditCard {
 
     @Id
     private String id; // Unique identifier for the credit card
+    @Indexed(unique = true)
     private String cardNumber; // The credit card number
     private String cardHolder; // Name of the card holder
     private String cvv; // Card Verification Value
     private LocalDate expiryDate; // Expiration date of the credit card
     private BigDecimal balance; // Current balance on the card
-    private String cardType;    // "Visa", "MasterCard", "Amex", etc
+    private String cardType; // "Visa", "MasterCard", "Amex", etc
     private BigDecimal creditLimit; // The maximum credit limit
-    private String status;          // "active", "inactive", "suspended", "expired"
-    private String billingAddress;  // The billing address
+    private String status; // "active", "inactive", "suspended", "expired"
+    private String billingAddress; // The billing address
     private String shippingAddress; // The shipping address
     private LocalDateTime lastTransactionDate; // The date and time of the last transaction
     private boolean isActive; // Whether the card is active or not
@@ -39,7 +41,7 @@ public class CreditCard {
     private LocalDateTime lastPaymentDate; // The date of the last payment
     private String currency; // The currency used for transactions (e.g., USD, EUR)
     private String securityQuestion; // Security question for card recovery
-    private String securityAnswer; // The answer to the security question    
+    private String securityAnswer; // The answer to the security question
     private String createdBy; // User who created the record
     private String updatedBy; // User who last updated the record
 
@@ -57,24 +59,24 @@ public class CreditCard {
     /**
      * Full constructor for CreditCard class.
      *
-     * @param id - Unique identifier for the credit card
+     * @param id         - Unique identifier for the credit card
      * @param cardNumber - The credit card number
      * @param cardHolder - Name of the card holder
-     * @param cvv - Card Verification Value
+     * @param cvv        - Card Verification Value
      * @param expiryDate - Expiration date of the credit card
-     * @param balance - Current balance on the card
-     * @param createdBy - User who created the record
-     * @param updatedBy - User who last updated the record
-     * @param createdAt - Timestamp of when the record was created
-     * @param updatedAt - Timestamp of the last update to the record
+     * @param balance    - Current balance on the card
+     * @param createdBy  - User who created the record
+     * @param updatedBy  - User who last updated the record
+     * @param createdAt  - Timestamp of when the record was created
+     * @param updatedAt  - Timestamp of the last update to the record
      */
     public CreditCard(String id, String cardNumber, String cardHolder, String cvv, LocalDate expiryDate,
-                      BigDecimal balance, String cardType, BigDecimal creditLimit, String status,
-                      String billingAddress, String shippingAddress, LocalDateTime lastTransactionDate,
-                      boolean isActive, boolean hasFraudAlert, double rewardPoints, double interestRate,
-                      double minimumPayment, LocalDateTime lastPaymentDate, String currency,
-                      String securityQuestion, String securityAnswer, String createdBy, String updatedBy,
-                      LocalDateTime createdAt, LocalDateTime updatedAt) {
+            BigDecimal balance, String cardType, BigDecimal creditLimit, String status,
+            String billingAddress, String shippingAddress, LocalDateTime lastTransactionDate,
+            boolean isActive, boolean hasFraudAlert, double rewardPoints, double interestRate,
+            double minimumPayment, LocalDateTime lastPaymentDate, String currency,
+            String securityQuestion, String securityAnswer, String createdBy, String updatedBy,
+            LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.cardNumber = cardNumber;
         this.cardHolder = cardHolder;
@@ -363,7 +365,5 @@ public class CreditCard {
             logger.warn("Invalid top-up amount: {}", amount);
         }
     }
-    
 
-    
 }
