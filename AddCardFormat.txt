@@ -1,9 +1,0 @@
-[
-{
-"cardNumber":"8888888888888881",
-"cardHolder":"Badal Panwar",
-"cardType":"Visa",
-"expiryDate":"2027-12-31",
-"balance":10000
-}
-]
