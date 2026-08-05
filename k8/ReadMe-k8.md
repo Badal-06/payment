@@ -27,7 +27,7 @@ curl
 ----------------------------------------------------
 
 #debug host vs container
-git ls-remote https://github.com/chandranitu/payment.git
+git ls-remote https://github.com/Badal-06/payment.git
 
 #k8 verify
 kubectl get pods
