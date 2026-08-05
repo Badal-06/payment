@@ -5,7 +5,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/chandranitu/payment.git',
+                    url: 'https://github.com/Badal-06/payment.git',
                     credentialsId: '62bb5cec-3fa1-4e16-ab34-6898bc36329e'
             }
         }
