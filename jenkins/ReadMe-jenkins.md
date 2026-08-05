@@ -16,6 +16,6 @@ http://0.0.0.0:8081/
 
 
 #debug host vs container
-git ls-remote https://github.com/chandranitu/payment.git
+git ls-remote https://github.com/Badal-06/payment.git
 
 
