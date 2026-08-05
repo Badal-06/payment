@@ -13,7 +13,7 @@ pipeline {
                         echo "Cleaning up previous checkout..."
                         rm -rf ~/app/*
                         echo "Cloning the repository..."
-                        git clone -b main https://github.com/chandranitu/payment.git .
+                        git clone -b main https://github.com/Badal-06/payment.git .
                         echo "Checkout completed. Current directory content:"
                         ls -la
                         EOF
