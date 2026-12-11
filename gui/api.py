@@ -4,107 +4,108 @@ import streamlit as st
 
 
 def get_backend_url() -> str:
+    url = None
     try:
         if "BACKEND_URL" in st.secrets:
-            return st.secrets["BACKEND_URL"].rstrip("/")
+            url = st.secrets["BACKEND_URL"].rstrip("/")
     except Exception:
         pass
-    return os.getenv("BACKEND_URL", "http://localhost:8088").rstrip("/")
+
+    if not url:
+        url = os.getenv("BACKEND_URL") or os.getenv("PAYMENT_API_URL") or "http://localhost:8088"
+        url = url.rstrip("/")
+
+    # Ensure /payment prefix is attached once
+    if not url.endswith("/payment"):
+        url = f"{url}/payment"
+    return url
 
 
 BASE_URL = get_backend_url()
 TIMEOUT = 60
 
 
-def _handle_response(resp):
+def api_call(method, endpoint, data=None):
     try:
-        data = resp.json()
-    except Exception:
-        data = {"message": resp.text}
-    if resp.status_code >= 400:
-        return data if isinstance(data, dict) else {"error": str(data)}
-    return data
+        url = f"{BASE_URL}{endpoint}"
+        response = requests.request(
+            method,
+            url,
+            json=data,
+            timeout=TIMEOUT
+        )
 
+        if response.status_code in [200, 201, 204]:
+            if response.text:
+                try:
+                    return response.json()
+                except ValueError:
+                    return {"message": response.text}
+            return {"message": "Operation successful"}
+        else:
+            return {
+                "error": response.text,
+                "status": response.status_code
+            }
 
-def check_status():
-    try:
-        resp = requests.get(f"{BASE_URL}/api/payments/status", timeout=TIMEOUT)
-        if resp.status_code == 404:
-            resp = requests.get(f"{BASE_URL}/api/cards", timeout=TIMEOUT)
-            if resp.status_code < 400:
-                return {"message": "Payment Service is Running"}
-        return _handle_response(resp)
     except Exception as e:
-        return f"Backend connection error: {e}"
+        return {"error": str(e)}
+
+
+# Health
+def check_status():
+    return api_call("GET", "/status")
+
+
+# Cards
+def add_card(card):
+    return api_call("POST", "/addcard", card)
 
 
 def get_cards():
-    try:
-        resp = requests.get(f"{BASE_URL}/api/cards", timeout=TIMEOUT)
-        return _handle_response(resp)
-    except Exception as e:
-        return f"Error fetching cards: {e}"
+    return api_call("GET", "/allcards")
 
 
-def add_card(card: dict):
-    try:
-        resp = requests.post(f"{BASE_URL}/api/cards", json=card, timeout=TIMEOUT)
-        return _handle_response(resp)
-    except Exception as e:
-        return {"error": str(e)}
+def update_card(card):
+    return api_call("PUT", "/updatecard", card)
 
 
-def initiate_payment(payment: dict):
-    try:
-        resp = requests.post(f"{BASE_URL}/api/payments/initiate", json=payment, timeout=TIMEOUT)
-        return _handle_response(resp)
-    except Exception as e:
-        return {"error": str(e)}
+def delete_card(card_number):
+    return api_call("DELETE", f"/deletecard/{card_number}")
 
 
-def verify_payment(data: dict):
-    try:
-        resp = requests.post(f"{BASE_URL}/api/payments/verify-otp", json=data, timeout=TIMEOUT)
-        return _handle_response(resp)
-    except Exception as e:
-        return {"error": str(e)}
+# Payment
+def initiate_payment(payment):
+    return api_call("POST", "/initiate", payment)
 
 
-def transaction_history(card_number: str):
-    try:
-        resp = requests.get(f"{BASE_URL}/api/transactions/{card_number}", timeout=TIMEOUT)
-        return _handle_response(resp)
-    except Exception as e:
-        return {"error": str(e)}
+def verify_payment(data):
+    return api_call("POST", "/verify", data)
 
 
-def delete_card(card_number: str):
-    try:
-        resp = requests.delete(f"{BASE_URL}/api/cards/{card_number}", timeout=TIMEOUT)
-        return _handle_response(resp)
-    except Exception as e:
-        return {"error": str(e)}
+def transaction_history(card_number):
+    return api_call("GET", f"/history/{card_number}")
 
 
-def topup_card(data: dict):
-    try:
-        resp = requests.post(f"{BASE_URL}/api/cards/topup", json=data, timeout=TIMEOUT)
-        return _handle_response(resp)
-    except Exception as e:
-        return {"error": str(e)}
+def refund(transaction_id):
+    return api_call("POST", "/refund", transaction_id)
 
 
-def refund(transaction_id: str):
-    try:
-        resp = requests.post(f"{BASE_URL}/api/payments/refund/{transaction_id}", timeout=TIMEOUT)
-        return _handle_response(resp)
-    except Exception as e:
-        return {"error": str(e)}
+def transaction_status(transaction_id):
+    return api_call("GET", f"/status/{transaction_id}")
 
 
-def fraud_check(transaction_id: str):
-    try:
-        resp = requests.get(f"{BASE_URL}/api/payments/fraud-check/{transaction_id}", timeout=TIMEOUT)
-        return _handle_response(resp)
-    except Exception as e:
-        return {"error": str(e)}
+def cancel_transaction(transaction_id):
+    return api_call("POST", f"/cancel/{transaction_id}")
+
+
+def fraud_check(transaction_id):
+    return api_call("GET", f"/fraud-check/{transaction_id}")
+
+
+def topup_card(data):
+    return api_call("PUT", "/topupcard", data)
+
+
+def recurring_payment(data):
+    return api_call("POST", "/recurring", data)
